@@ -1,7 +1,7 @@
 {
   "profiles": {
-    "Windows Machine": {
-      "commandName": "MsixPackage",
+    "Umbrella (Windows)": {
+      "commandName": "Project",
       "nativeDebugging": false
     }
   }

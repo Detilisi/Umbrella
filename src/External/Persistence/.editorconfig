@@ -1,0 +1,4 @@
+# EF Core generates migration code that does not follow our analyzer rules; keep the rules for hand-written code.
+[Migrations/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1861.severity = none

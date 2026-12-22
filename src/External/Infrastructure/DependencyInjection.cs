@@ -1,15 +1,17 @@
-﻿using Infrastructure.Common.Services;
-using Infrastructure.Email.Services;
+using Microsoft.Extensions.DependencyInjection;
+using Umbrella.Application.Abstractions;
+using Umbrella.Infrastructure.Mail;
+using Umbrella.Infrastructure.Security;
 
-namespace Infrastructure;
+namespace Umbrella.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructureLayer(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
-        services.AddSingleton<IEmailSender, EmailSender>();
-        services.AddSingleton<IEmailFetcher, EmailFetcher>();
-        services.AddSingleton<IEncryptionService, AesEncryptionService>();
+        services.AddSingleton<IMailReceiver, ImapMailReceiver>();
+        services.AddSingleton<IMailSender, SmtpMailSender>();
+        services.AddSingleton<ISecretProtector, DpapiSecretProtector>();
 
         return services;
     }

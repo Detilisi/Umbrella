@@ -1,49 +1,46 @@
-﻿using Application;
-using Infrastructure;
+using Microsoft.AspNetCore.Components.WebView.Maui;
 using Microsoft.Extensions.Logging;
-using Persistence;
-using SkiaSharp.Views.Maui.Controls.Hosting;
+using MauiClientApp.Services;
+using Umbrella.Application;
+using Umbrella.Infrastructure;
+using Umbrella.Persistence;
 
-namespace MauiClientApp
+namespace MauiClientApp;
+
+public static class MauiProgram
 {
-    public static class MauiProgram
+    // New file name: the net8 build stored passwords with a weaker scheme, so it must not share this database.
+    private const string DatabaseFileName = "umbrella-v2.db3";
+
+    public static MauiApp CreateMauiApp()
     {
-        public static MauiApp CreateMauiApp()
-        {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .UseSkiaSharp()
-                .UseMauiCommunityToolkit()
-                .UseMauiCommunityToolkitMarkup()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                    fonts.AddFont("Font Awesome 6 Free-Solid-900.otf", "FontAwesomeSolid");
-                });
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+            });
+
+        builder.Services.AddMauiBlazorWebView();
+
+        builder.Services
+            .AddApplication()
+            .AddInfrastructure()
+            .AddPersistence(Path.Combine(FileSystem.AppDataDirectory, DatabaseFileName));
+
+        builder.Services.AddSingleton<ISpeechOutput, TextToSpeechOutput>();
 
 #if DEBUG
-            builder.Logging.AddDebug();
+        builder.Services.AddBlazorWebViewDeveloperTools();
+        builder.Logging.AddDebug();
 #endif
 
-            //Register Layers
-            builder.Services.AddApplicationLayer();
-            builder.Services.AddPersistenceLayer();
-            builder.Services.AddInfrastructureLayer();
+        var app = builder.Build();
 
-            //Register ViewViewModels + Pages
-            builder.Services.AddTransientWithShellRoute<EmailSyncPage, EmailSyncViewModel>(nameof(EmailSyncPage));
-            builder.Services.AddTransientWithShellRoute<EmailListPage, EmailListViewModel>(nameof(EmailListPage));
-            builder.Services.AddTransientWithShellRoute<EmailDetailPage, EmailDetailViewModel>(nameof(EmailDetailPage));
-            builder.Services.AddTransientWithShellRoute<EmailEditPage, EmailEditViewModel>(nameof(EmailEditPage));
-            builder.Services.AddTransientWithShellRoute<SignUpPage, SignUpViewModel>(nameof(SignUpPage));
-            builder.Services.AddTransientWithShellRoute<ContactsListPage, ContactsListViewModel>(nameof(ContactsListPage));
-            builder.Services.AddTransientWithShellRoute<ContactDetailPage, ContactDetailViewModel>(nameof(ContactDetailPage));
+        // Runs once before the first window is shown, so the UI never reads an unmigrated schema.
+        app.Services.MigrateDatabaseAsync().GetAwaiter().GetResult();
 
-            return builder.Build();
-        }
+        return app;
     }
-
-
 }
